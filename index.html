@@ -76,7 +76,6 @@
 
     <!-- MENU AWAL / COVER SECTION (BANNER FOTO KEDUA MEMPELAI) -->
     <div id="cover" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-wedding-dark text-wedding-light text-center px-6 transition-transform duration-1000 max-w-[480px] mx-auto overflow-hidden">
-        <!-- Banner Foto Kedua Mempelai di Menu Awal -->
         <div class="absolute inset-0 grid grid-cols-2 pointer-events-none">
             <img src="https://i.ibb.co.com/sdJbVsj2/20261126-215707.jpg" alt="Ria Wahyuni" class="w-full h-full object-cover object-top">
             <img src="https://i.ibb.co.com/WvCz1TCm/20261126-215813.jpg" alt="Syam Arip Mustopa" class="w-full h-full object-cover object-top">
@@ -101,7 +100,6 @@
 
         <!-- HERO / MENU UTAMA SECTION (BANNER FOTO KEDUA MEMPELAI) -->
         <header class="relative min-h-[95vh] flex flex-col items-center justify-between text-center px-4 py-12 overflow-hidden">
-            <!-- Banner Foto Kedua Mempelai di Menu Utama -->
             <div class="absolute inset-0 grid grid-cols-2 pointer-events-none">
                 <img src="https://i.ibb.co.com/sdJbVsj2/20261126-215707.jpg" alt="Ria Wahyuni" class="w-full h-full object-cover object-top">
                 <img src="https://i.ibb.co.com/WvCz1TCm/20261126-215813.jpg" alt="Syam Arip Mustopa" class="w-full h-full object-cover object-top">
@@ -116,7 +114,6 @@
                 <div class="w-16 h-[1px] bg-wedding-gold mx-auto my-2"></div>
                 <p class="text-[11px] tracking-[0.15em] uppercase text-gray-200 drop-shadow">Minggu, 27 Desember 2026</p>
 
-                <!-- Timer Kecil & Rapat -->
                 <div class="pt-4">
                     <p class="text-[9px] uppercase tracking-[0.2em] text-wedding-gold mb-2">Menuju Hari Bahagia</p>
                     <div class="grid grid-cols-4 gap-1.5 max-w-[260px] mx-auto">
@@ -276,7 +273,7 @@
             </div>
         </section>
 
-        <!-- RSVP & WISHES -->
+        <!-- RSVP & WISHES (TERHUBUNG KE GOOGLE SHEETS) -->
         <section class="py-16 px-5 max-w-md mx-auto" data-aos="fade-up" data-aos-duration="1000">
             <div class="text-center space-y-1 mb-8">
                 <p class="text-[10px] uppercase tracking-[0.2em] text-wedding-gold font-medium">Wishes</p>
@@ -303,7 +300,6 @@
             </form>
 
             <div id="wishes-container" class="mt-6 space-y-3 max-h-64 overflow-y-auto pr-1">
-                <!-- Data ucapan akan dimuat secara real-time dari Google Sheets -->
                 <div class="text-center text-xs text-gray-400 py-4">Memuat ucapan...</div>
             </div>
         </section>
@@ -350,8 +346,8 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        // URL WEB APP GOOGLE SHEETS ANDA
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeGxpTSZgc7zI6UyKCrLC-VocuwW4o5dAM6iNDmyY_12izjE5Egesi83UhHtFFpqs_wQ/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzaGfQVQSW1n5gqKw2DXr4c9GenJdPhqBpYiC7cTlYSTNGY1fW4Tua0lTAeNKDGWxyKA/exec";
+        let initialGuestName = "";
 
         document.addEventListener('DOMContentLoaded', function() {
             AOS.init({
@@ -359,17 +355,16 @@
                 offset: 50,
             });
 
-            // Otomatis Ambil Nama Tamu dari URL (?to=NamaTamu atau ?tamu=NamaTamu)
+            // Ambil nama tamu dari URL (?to=NamaTamu atau ?tamu=NamaTamu)
             const urlParams = new URLSearchParams(window.location.search);
             const guestName = urlParams.get('to') || urlParams.get('tamu');
 
             if (guestName && guestName.trim() !== "") {
-                const decodedName = decodeURIComponent(guestName.replace(/\+/g, ' ')).trim();
-                document.getElementById('guest-name').innerText = decodedName;
-                document.getElementById('rsvp-name').value = decodedName;
+                initialGuestName = decodeURIComponent(guestName.replace(/\+/g, ' ')).trim();
+                document.getElementById('guest-name').innerText = initialGuestName;
+                document.getElementById('rsvp-name').value = initialGuestName;
             }
 
-            // Muat ucapan pertama kali saat halaman dibuka
             loadWishes();
             setInterval(loadWishes, 10000);
         });
@@ -515,7 +510,7 @@
             document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
         }, 1000);
 
-        // Fungsi Mengirim Ucapan ke Google Sheets
+        // Mengirim ucapan permanen ke Google Sheets
         function submitRsvp(event) {
             event.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
@@ -523,9 +518,9 @@
             submitBtn.innerText = "Mengirim...";
 
             const formData = {
-                name: document.getElementById('rsvp-name').value,
+                name: document.getElementById('rsvp-name').value.trim(),
                 status: document.getElementById('rsvp-status').value,
-                message: document.getElementById('rsvp-message').value
+                message: document.getElementById('rsvp-message').value.trim()
             };
 
             fetch(SCRIPT_URL, {
@@ -535,8 +530,10 @@
                 body: JSON.stringify(formData)
             })
             .then(() => {
-                alert("Terima kasih, ucapan dan konfirmasi kehadiran Anda telah dikirim.");
-                document.getElementById('rsvp-form').reset();
+                alert("Terima kasih, ucapan dan konfirmasi kehadiran Anda telah tersimpan.");
+                document.getElementById('rsvp-message').value = "";
+                document.getElementById('rsvp-status').selectedIndex = 0;
+                document.getElementById('rsvp-name').value = initialGuestName || "";
                 submitBtn.disabled = false;
                 submitBtn.innerText = "Kirim Ucapan";
                 setTimeout(loadWishes, 1500);
@@ -549,22 +546,23 @@
             });
         }
 
-        // Fungsi Mengambil Daftar Ucapan secara Real-Time dari Google Sheets
+        // Mengambil daftar ucapan permanen dari Google Sheets
         function loadWishes() {
-            fetch(SCRIPT_URL)
+            fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" })
             .then(response => response.json())
             .then(data => {
                 const container = document.getElementById('wishes-container');
                 container.innerHTML = "";
 
-                data.reverse();
+                const list = Array.isArray(data) ? [...data].reverse() : [];
 
-                if (data.length === 0) {
+                if (list.length === 0) {
                     container.innerHTML = '<div class="text-center text-xs text-gray-400 py-4">Belum ada ucapan.</div>';
                     return;
                 }
 
-                data.forEach(row => {
+                list.forEach(row => {
+                    if (!row || (!row.name && !row.message)) return;
                     const statusClass = row.status === 'Hadir'
                         ? 'text-emerald-300 bg-emerald-950/60 border border-emerald-800/50'
                         : 'text-amber-300 bg-amber-950/60 border border-amber-800/50';
